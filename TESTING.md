@@ -52,8 +52,9 @@ factory (`sz_search_flask.sz_abstract_factory`).
 
 ## CI
 
-`.github/workflows/ci.yml` runs the full suite in the `senzing/senzingsdk-runtime`
-container against a scratch SQLite repository created by `setup_test_repo.py`.
+`.github/workflows/ci.yml` runs the full suite in a Debian 13 container, with the Senzing packages
+installed from the Senzing apt repository (`.github/actions/install-senzing`),
+against a scratch SQLite repository created by `setup_test_repo.py`.
 
 ## Test data
 

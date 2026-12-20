@@ -1,0 +1,67 @@
+name: Install Senzing SDK
+description: >-
+  Install the Senzing SDK packages from the Senzing apt repository, on a
+  Debian/Ubuntu runner or container. Follows the official
+  senzing/senzingsdk-runtime Dockerfile, so CI does not depend on a
+  Senzing-published container image.
+
+inputs:
+  packages:
+    description: Senzing packages to install, space separated.
+    default: senzingsdk-runtime
+  version:
+    description: >-
+      Package version pinned on every senzingsdk-* package (for example
+      4.5.0-26320). Empty installs the newest release.
+    default: 4.5.0-26320
+  accept-eula:
+    description: >-
+      Must be I_ACCEPT_THE_SENZING_EULA: installing the packages means accepting
+      the Senzing End User License Agreement.
+    required: true
+  repository-package:
+    description: The senzingrepo package that registers the apt repository.
+    default: senzingrepo_2.0.1-1_all.deb
+  repository-url:
+    description: Where the senzingrepo package is downloaded from.
+    default: https://senzing-production-apt.s3.amazonaws.com
+
+runs:
+  using: composite
+  steps:
+    - name: Install Senzing SDK (apt)
+      shell: bash
+      env:
+        SENZING_ACCEPT_EULA: ${{ inputs.accept-eula }}
+        SZ_PACKAGES: ${{ inputs.packages }}
+        SZ_VERSION: ${{ inputs.version }}
+        SZ_REPO_PACKAGE: ${{ inputs.repository-package }}
+        SZ_REPO_URL: ${{ inputs.repository-url }}
+      run: |
+        set -euo pipefail
+        if [ "$SENZING_ACCEPT_EULA" != "I_ACCEPT_THE_SENZING_EULA" ]; then
+          echo "::error::accept-eula must be I_ACCEPT_THE_SENZING_EULA"
+          exit 1
+        fi
+        SUDO=""
+        if [ "$(id -u)" != 0 ]; then SUDO="sudo"; fi
+        $SUDO apt-get update -qq
+        $SUDO env DEBIAN_FRONTEND=noninteractive apt-get -y -qq --no-install-recommends install ca-certificates wget
+        wget -qO "/tmp/$SZ_REPO_PACKAGE" "$SZ_REPO_URL/$SZ_REPO_PACKAGE"
+        $SUDO env DEBIAN_FRONTEND=noninteractive apt-get -y -qq --no-install-recommends install "/tmp/$SZ_REPO_PACKAGE"
+        rm -f "/tmp/$SZ_REPO_PACKAGE"
+        $SUDO apt-get update -qq
+        pkgs=(libpq5)
+        for p in $SZ_PACKAGES; do
+          if [ -n "$SZ_VERSION" ] && [ "${p#senzingsdk-}" != "$p" ]; then
+            pkgs+=("$p=$SZ_VERSION")
+          else
+            pkgs+=("$p")
+          fi
+        done
+        # The senzingsdk-runtime preinst reads SENZING_ACCEPT_EULA, and sudo
+        # resets the environment, so pass it through explicitly.
+        $SUDO env DEBIAN_FRONTEND=noninteractive SENZING_ACCEPT_EULA="$SENZING_ACCEPT_EULA" \
+          apt-get -y --no-install-recommends install "${pkgs[@]}"
+        echo "LD_LIBRARY_PATH=/opt/senzing/er/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+        dpkg-query -W 'senzingsdk-*'
