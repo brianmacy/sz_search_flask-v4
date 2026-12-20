@@ -5,9 +5,10 @@ real Flask server, real HTTP requests and real files. There are no mocks.
 
 ## Requirements
 
-- The Senzing v4 Python SDK (`pip install -r test_requirements.txt` installs
-  `senzing` and `senzing-core`) and the Senzing native library (`libSz`) on the
-  library path (`LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS).
+- The Senzing v4 Python SDK (`senzing`, `senzing_core`) from the installed
+  `senzingsdk-runtime` package, not from PyPI: put `<senzing>/er/sdk/python` on
+  `PYTHONPATH`. The Senzing native library (`libSz`) on the library path
+  (`LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS).
 - `SENZING_ENGINE_CONFIGURATION_JSON` pointing at a scratch repository. The
   engine-backed test modules fail immediately with a clear message if it is unset.
 - No path is hardcoded in the tests: resource paths are read from the
@@ -52,8 +53,9 @@ factory (`sz_search_flask.sz_abstract_factory`).
 
 ## CI
 
-`.github/workflows/ci.yml` runs the full suite in the `senzing/senzingsdk-runtime`
-container against a scratch SQLite repository created by `setup_test_repo.py`.
+`.github/workflows/ci.yml` runs the full suite in a Debian 13 container, with the Senzing packages
+installed from the Senzing apt repository (`.github/actions/install-senzing`),
+against a scratch SQLite repository created by `setup_test_repo.py`.
 
 ## Test data
 

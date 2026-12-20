@@ -140,18 +140,27 @@ All tests run against the real Senzing engine (no mocks). Point
 
 ```bash
 pip install -r requirements.txt -r test_requirements.txt
+export PYTHONPATH=/opt/senzing/er/sdk/python   # Senzing Python SDK, from the runtime
 python3 setup_test_repo.py   # create schema + default config (idempotent)
 python3 -m pytest -v
 ```
 
-See [TESTING.md](TESTING.md) for details. CI runs the full suite in the
-`senzing/senzingsdk-runtime` container.
+See [TESTING.md](TESTING.md) for details. CI runs the full suite in a
+Debian 13 container with the Senzing packages installed from the Senzing apt
+repository (`.github/actions/install-senzing`).
 
 ## Docker Deployment
 
+The image starts from a plain Debian 13 base (`BASE_IMAGE`) and installs the
+`senzingsdk-runtime` package from the Senzing apt repository, pinned by
+`SENZING_VERSION`. It does not use a Senzing-published image; for production,
+point `BASE_IMAGE` at your own patched base. Installing the package means
+accepting the [Senzing EULA](https://senzing.com/end-user-license-agreement/),
+so the build needs `SENZING_ACCEPT_EULA`.
+
 ```bash
 # Build container
-docker build -t sz_search_flask-v4 .
+docker build --build-arg SENZING_ACCEPT_EULA=I_ACCEPT_THE_SENZING_EULA -t sz_search_flask-v4 .
 
 # Run with configuration
 docker run -p 5000:5000 \

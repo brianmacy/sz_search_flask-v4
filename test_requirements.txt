@@ -20,6 +20,6 @@ pytest-cov==7.1.0
 # Flask testing utilities (Flask is already required by main application)
 flask[testing]==3.1.3
 
-# Senzing v4 Python SDK (needs libSz from a Senzing install on the library path)
-senzing==4.1.2
-senzing-core==1.0.3
+# The Senzing v4 Python SDK (senzing, senzing_core) is NOT installed from PyPI:
+# it ships with the senzingsdk-runtime package under /opt/senzing/er/sdk/python.
+# Put that directory on PYTHONPATH and libSz on the library path.
