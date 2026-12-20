@@ -140,6 +140,7 @@ All tests run against the real Senzing engine (no mocks). Point
 
 ```bash
 pip install -r requirements.txt -r test_requirements.txt
+export PYTHONPATH=/opt/senzing/er/sdk/python   # Senzing Python SDK, from the runtime
 python3 setup_test_repo.py   # create schema + default config (idempotent)
 python3 -m pytest -v
 ```

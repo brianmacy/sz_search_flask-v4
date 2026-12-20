@@ -40,6 +40,8 @@ jobs:
       image: debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
     env:
       LD_LIBRARY_PATH: /opt/senzing/er/lib
+      # The Senzing Python SDK comes from the runtime package, not PyPI.
+      PYTHONPATH: /opt/senzing/er/sdk/python
       SENZING_ENGINE_CONFIGURATION_JSON: >-
         {"PIPELINE":{"CONFIGPATH":"/opt/senzing/er/resources/templates",
         "RESOURCEPATH":"/opt/senzing/er/resources","SUPPORTPATH":"/opt/senzing/data"},
